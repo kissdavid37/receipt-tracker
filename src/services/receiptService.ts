@@ -1,19 +1,22 @@
-import { receipts, Receipt, ReceiptSchema } from "../models/receipt";
+import { PrismaClient } from "../generated";
+import { CreateReceiptSchema } from "../models/receipt";
 
-receipts.push({
-    id: '1',
-    vendor: 'Whole Foods Market',
-    date: '2026-02-24',
-    total: 22.64,
-});
+const prisma = new PrismaClient();
 
-export async function getReceipts(): Promise<Receipt[]> {
-    // return await prisma.receipt.findMany();
-    return receipts;
+export async function getReceipts() {
+    return await prisma.receipt.findMany({
+        orderBy: { createdAt: 'desc' },
+    });
 }
 
-export async function addReceipt(data: unknown): Promise<Receipt> {
-    const validated = ReceiptSchema.parse(data);
-    receipts.push(validated);
-    return validated;
+export async function addReceipt(data: unknown) {
+    const validated = CreateReceiptSchema.parse(data);
+
+    return await prisma.receipt.create({
+        data: {
+            vendor: validated.vendor,
+            date: validated.date,
+            total: String(validated.total),
+        },
+    });
 }
