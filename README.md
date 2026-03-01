@@ -30,75 +30,109 @@ A REST API for tracking receipts with runtime validation using Zod, built with N
 - npm
 - PostgreSQL 12+ installed and running locally
 
-### Installation
+## PostgreSQL + Prisma Setup Instructions
 
-1. Install dependencies:
-
-```bash
-npm install
-```
-
-2. **Set up PostgreSQL:**
-
-**macOS (Homebrew):**
-```bash
-brew install postgresql@15
-brew services start postgresql@15
-createdb receipt_tracker
-```
+### 1. Install PostgreSQL
 
 **Linux (Ubuntu/Debian):**
 ```bash
+sudo apt update
 sudo apt install postgresql postgresql-contrib
-sudo systemctl start postgresql
-sudo -u postgres createdb receipt_tracker
+```
+
+**macOS (Homebrew):**
+```bash
+brew install postgresql
+brew services start postgresql
 ```
 
 **Windows:**
-- Download from [postgresql.org](https://www.postgresql.org/download/windows/)
-- Run PostgreSQL installer
-- Create database `receipt_tracker` using pgAdmin or psql
+Download and install from [postgresql.org](https://www.postgresql.org/download/windows/)
 
-3. The `.env` is already configured:
+### 2. Start PostgreSQL and set up user
+
+```bash
+# Linux - Start service
+sudo systemctl start postgresql
+
+# Access PostgreSQL
+sudo -u postgres psql
+
+# Inside psql, set password for postgres user
+ALTER USER postgres WITH PASSWORD 'postgres';
+\q
+```
+
+### 3. Create database for the project
+
+```bash
+sudo -u postgres createdb receipt_tracker
+```
+
+Or using psql:
+```bash
+psql -U postgres -c "CREATE DATABASE receipt_tracker;"
+```
+
+### 4. Clone project and install dependencies
+
+```bash
+git clone <repo-url>
+cd receipt-tracker
+npm install
+```
+
+### 5. Configure .env file
+
+Create `.env` in project root:
 
 ```env
 PORT=3003
 NODE_ENV=development
-DATABASE_URL="postgresql://postgres:postgres@localhost:5432/receipt_tracker"
+DATABASE_URL="postgresql://postgres:postgres@localhost:5432/receipt_tracker?schema=public"
 ```
 
-Update username/password if your PostgreSQL setup is different.
+**Note:** Update the password and credentials if your PostgreSQL setup is different.
 
-### Database Setup & Development
+### 6. Setup Prisma and Database
 
-**First Time Setup:**
+Generate Prisma Client and run migrations:
 
 ```bash
 npm run db:setup
 ```
 
-This will:
-1. ✅ Generate Prisma client to `src/generated/`
-2. ✅ Run database migrations and create the Receipt table
+This command:
+- ✅ Runs `prisma migrate dev --name init`
+- ✅ Creates the Receipt table
+- ✅ Generates Prisma Client to `src/generated/`
 
-**Start Development:**
+**Alternative:** Push schema without creating migration files:
+```bash
+npm run db:push
+```
+
+### 7. Start Development Server
 
 ```bash
 npm run dev
 ```
 
 This will:
-- ✅ Generate Prisma client
-- ✅ Start Express server with hot reload on port 3003
-- ✅ Auto-restart on file changes (thanks to nodemon)
+- ✅ Generate Prisma Client
+- ✅ Start Express server on port 3003
+- ✅ Enable hot reload on file changes (nodemon)
+- ✅ Watch `src/**/*.ts` for changes
 
 ### View Database in Prisma Studio
+
+In a new terminal, run:
 
 ```bash
 npx prisma studio
 ```
 
-Opens Prisma Studio at `http://localhost:5555` where you can:
+Opens at `http://localhost:5555` where you can:
 - ✅ View all receipts
 - ✅ Create, edit, or delete records
 - ✅ Browse the database schema
@@ -196,9 +230,10 @@ receipt-tracker/
 ## Available Scripts
 
 ```bash
-npm run dev              # ⭐ Start development server with hot reload
-npm run db:setup        # Set up database (migrations + Prisma client generation)
-npm run db:push         # Push schema changes to database
+npm run setup            # ⭐ One-command setup: install deps + setup database
+npm run dev              # Start development server with hot reload (generates Prisma client)
+npm run db:setup        # Set up database (run migrations + create tables)
+npm run db:push         # Push schema changes to database without creating migrations
 npm run prisma:generate # Generate/regenerate Prisma client to src/generated/
 npm run build           # Build TypeScript to JavaScript (dist/)
 npm start               # Run production build
@@ -206,15 +241,16 @@ npm start               # Run production build
 
 **Quick start on fresh clone:**
 ```bash
-npm install
-npm run db:setup
+npm run setup
 npm run dev
 ```
 
-**View database:**
+**View database in Prisma Studio:**
 ```bash
 npx prisma studio
 ```
+
+Opens at `http://localhost:5555`
 
 ## How Zod Validation Works
 
