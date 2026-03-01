@@ -1,7 +1,5 @@
-import { PrismaClient } from "../generated";
+import prisma from "../prisma";
 import { CreateReceiptSchema } from "../models/receipt";
-
-const prisma = new PrismaClient();
 
 export async function getReceipts() {
     return await prisma.receipt.findMany({

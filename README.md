@@ -28,45 +28,71 @@ A REST API for tracking receipts with runtime validation using Zod, built with N
 
 - Node.js (v16 or higher)
 - npm
+- PostgreSQL 12+ installed and running locally
 
 ### Installation
 
-1. Clone the repository and install dependencies:
+1. Install dependencies:
 
 ```bash
 npm install
 ```
 
-2. The `.env` file is already configured with Prisma's managed PostgreSQL:
+2. **Set up PostgreSQL:**
+
+**macOS (Homebrew):**
+```bash
+brew install postgresql@15
+brew services start postgresql@15
+createdb receipt_tracker
+```
+
+**Linux (Ubuntu/Debian):**
+```bash
+sudo apt install postgresql postgresql-contrib
+sudo systemctl start postgresql
+sudo -u postgres createdb receipt_tracker
+```
+
+**Windows:**
+- Download from [postgresql.org](https://www.postgresql.org/download/windows/)
+- Run PostgreSQL installer
+- Create database `receipt_tracker` using pgAdmin or psql
+
+3. The `.env` is already configured:
 
 ```env
 PORT=3003
 NODE_ENV=development
-DATABASE_URL="prisma+postgres://localhost:51213/?api_key=..."
+DATABASE_URL="postgresql://postgres:postgres@localhost:5432/receipt_tracker"
 ```
+
+Update username/password if your PostgreSQL setup is different.
 
 ### Database Setup & Development
 
-**Quick Start (Recommended)** - Run everything with one command:
+**First Time Setup:**
 
 ```bash
-npm run dev:full
+npm run db:setup
 ```
 
 This will:
-1. ✅ Start Prisma's managed PostgreSQL server (ports 51213-51215)
+1. ✅ Generate Prisma client to `src/generated/`
 2. ✅ Run database migrations and create the Receipt table
-3. ✅ Generate Prisma client to `src/generated/`
-4. ✅ Start Express server with hot reload on port 3003
 
-**What to expect:**
-- File changes in `src/**/*.ts` automatically restart the server (thanks to nodemon)
-- See migrations output and Prisma client generation
-- Express server ready at `http://localhost:3003`
+**Start Development:**
+
+```bash
+npm run dev
+```
+
+This will:
+- ✅ Generate Prisma client
+- ✅ Start Express server with hot reload on port 3003
+- ✅ Auto-restart on file changes (thanks to nodemon)
 
 ### View Database in Prisma Studio
-
-**While `npm run dev:full` is running**, open a **new terminal** and run:
 
 ```bash
 npx prisma studio
@@ -170,26 +196,24 @@ receipt-tracker/
 ## Available Scripts
 
 ```bash
-npm run dev:full          # ⭐ Full setup: Prisma dev + migrations + Express with hot reload
-npm run dev               # Start Express server with hot reload (requires Prisma dev running)
-npm run prisma:generate   # Generate/regenerate Prisma client to src/generated/
-npm run db:init           # Start Prisma dev server only (for manual setup)
-npm run build             # Build TypeScript to JavaScript (dist/)
-npm start                 # Run production build
+npm run dev              # ⭐ Start development server with hot reload
+npm run db:setup        # Set up database (migrations + Prisma client generation)
+npm run db:push         # Push schema changes to database
+npm run prisma:generate # Generate/regenerate Prisma client to src/generated/
+npm run build           # Build TypeScript to JavaScript (dist/)
+npm start               # Run production build
 ```
 
-**Common workflows:**
-
-Full development (recommended):
+**Quick start on fresh clone:**
 ```bash
-npm run dev:full
-# In another terminal: npx prisma studio
-```
-
-Just restart server with file watching:
-```bash
+npm install
+npm run db:setup
 npm run dev
-# Requires: npx prisma dev running in another terminal
+```
+
+**View database:**
+```bash
+npx prisma studio
 ```
 
 ## How Zod Validation Works

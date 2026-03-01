@@ -10,8 +10,8 @@ export const getReceipts = async (req: Request, res: Response) => {
         if(error instanceof ZodError) {
             return res.status(400).json({error: error.issues});
         }
-        console.error("Cannot get receipts");
-        return res.status(500).json({error: "Cannot get receipts"});
+        console.error("Cannot get receipts:", error);
+        return res.status(500).json({error: "Cannot get receipts", details: String(error)});
     }
 }
 
